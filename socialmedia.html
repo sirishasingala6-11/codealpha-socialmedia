@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PULSE — Social</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ee;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: #e5e0d8;
+  --text: #1a1714;
+  --muted: #8a8278;
+  --accent: #e8490a;
+  --accent2: #f06030;
+  --accent-light: rgba(232,73,10,0.08);
+  --blue: #2563eb;
+  --green: #16a34a;
+  --yellow: #ca8a04;
+  --radius: 16px;
+  --shadow: 0 2px 20px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  --tr: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LAYOUT ── */
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  min-height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 0;
+}
+
+/* ── LEFT SIDEBAR ── */
+.sidebar-left {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all var(--tr);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.nav-item.active .nav-icon { filter: none; }
+
+.nav-icon { font-size: 1.15rem; width: 22px; text-align: center; }
+
+.nav-badge {
+  background: var(--accent);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 50px;
+  margin-left: auto;
+}
+
+.sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+.sidebar-user {
+  margin-top: auto;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.sidebar-user:hover { background: var(--border); }
+
+.sidebar-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  flex-shrink: 0;
+}
+
+.sidebar-user-info .name { font-size: 0.88rem; font-weight: 600; }
+.sidebar-user-info .handle { font-size: 0.75rem; color: var(--muted); }
+
+/* ── MAIN FEED ── */
+.main-feed {
+  border-right: 1px solid var(--border);
+  min-height: 100vh;
+}
+
+.feed-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(245,242,238,0.9);
+  backdrop-filter: blur(12px);
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.feed-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.feed-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.feed-tab {
+  background: none;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all var(--tr);
+}
+
+.feed-tab.active { background: var(--text); color: white; }
+.feed-tab:hover:not(.active) { background: var(--border); color: var(--text); }
+
+.feed-body { padding: 20px 28px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ── COMPOSE ── */
+.compose-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.compose-top {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.compose-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+
+.compose-input {
+  flex: 1;
+  background: none;
+  border: none;
+  resize: none;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.55;
+  outline: none;
+  min-height: 60px;
+  width: 100%;
+}
+
+.compose-input::placeholder { color: var(--muted); }
+
+.compose-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+.compose-tools { display: flex; gap: 4px; }
+
+.compose-tool {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all var(--tr);
+}
+
+.compose-tool:hover { background: var(--surface2); color: var(--accent); }
+
+.compose-submit {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 9px 24px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.compose-submit:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,73,10,0.3); }
+
+.char-count { font-size: 0.75rem; color: var(--muted); }
+.char-count.warn { color: var(--yellow); }
+.char-count.over { color: var(--accent); }
+
+/* ── POST CARD ── */
+.post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  transition: all var(--tr);
+  animation: slideIn 0.35s ease both;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.post-card:hover { border-color: #d4cfc8; box-shadow: var(--shadow-lg); }
+
+.post-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.post-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.post-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  transition: border-color var(--tr);
+}
+
+.post-user:hover .post-avatar { border-color: var(--accent); }
+
+.post-user-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px; height: 16px;
+  background: var(--blue);
+  border-radius: 50%;
+  font-size: 0.55rem;
+  color: white;
+}
+
+.post-handle { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+
+.post-time { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+.post-menu-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all var(--tr);
+  line-height: 1;
+}
+
+.post-menu-btn:hover { background: var(--surface2); color: var(--text); }
+
+.post-body {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.post-body a { color: var(--accent); text-decoration: none; }
+.post-body a:hover { text-decoration: underline; }
+
+.post-image {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  max-height: 360px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+.post-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 3px 10px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.post-tag:hover { background: rgba(232,73,10,0.15); }
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all var(--tr);
+}
+
+.action-btn:hover { background: var(--surface2); }
+
+.action-btn.liked { color: var(--accent); }
+.action-btn.liked .action-icon { animation: heartPop 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+.action-btn.bookmarked { color: var(--blue); }
+
+.action-btn:hover.like-btn { color: var(--accent); background: rgba(232,73,10,0.08); }
+.action-btn:hover.comment-btn { color: var(--blue); background: rgba(37,99,235,0.08); }
+.action-btn:hover.repost-btn { color: var(--green); background: rgba(22,163,74,0.08); }
+.action-btn:hover.share-btn { color: var(--yellow); background: rgba(202,138,4,0.08); }
+
+.action-count { font-size: 0.82rem; }
+.action-spacer { flex: 1; }
+
+/* ── COMMENTS ── */
+.comments-section {
+  display: none;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+}
+
+.comments-section.open { display: block; animation: slideIn 0.25s ease; }
+
+.comment-compose {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.comment-compose-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 9px 16px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--tr);
+}
+
+.comment-compose-input:focus { border-color: var(--accent); }
+
+.comment-send-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 50px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.comment-send-btn:hover { background: var(--accent2); }
+
+.comment {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  animation: slideIn 0.25s ease;
+}
+
+.comment-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+
+.comment-bubble {
+  background: var(--surface2);
+  border-radius: 0 12px 12px 12px;
+  padding: 10px 14px;
+  flex: 1;
+}
+
+.comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.comment-name { font-size: 0.82rem; font-weight: 700; }
+.comment-time { font-size: 0.72rem; color: var(--muted); }
+
+.comment-text { font-size: 0.85rem; line-height: 1.5; color: var(--text); }
+
+.comment-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-top: 6px;
+  padding: 2px 0;
+  transition: color var(--tr);
+}
+
+.comment-like:hover, .comment-like.liked { color: var(--accent); }
+
+/* ── RIGHT SIDEBAR ── */
+.sidebar-right {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+/* Search */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  padding: 10px 16px;
+  transition: border-color var(--tr);
+}
+
+.search-box:focus-within { border-color: var(--accent); }
+.search-icon { font-size: 0.9rem; color: var(--muted); }
+
+.search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.88rem;
+  color: var(--text);
+  outline: none;
+}
+
+.search-input::placeholder { color: var(--muted); }
+
+/* Trending */
+.trend-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.trend-item:last-child { border: none; }
+.trend-item:hover .trend-tag { color: var(--accent); }
+
+.trend-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+.trend-tag { font-size: 0.88rem; font-weight: 700; }
+.trend-count { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* Who to follow */
+.follow-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.follow-item:last-child { border: none; }
+
+.follow-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+
+.follow-info { flex: 1; min-width: 0; }
+.follow-name { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.follow-handle { font-size: 0.75rem; color: var(--muted); }
+
+.follow-btn {
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--tr);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.follow-btn:hover { background: var(--accent); color: white; }
+.follow-btn.following { background: none; border: 1.5px solid var(--border); color: var(--text); }
+.follow-btn.following:hover { background: rgba(232,73,10,0.08); border-color: var(--accent); color: var(--accent); }
+
+/* ── PROFILE PAGE ── */
+.profile-page { display: none; }
+.profile-page.visible { display: block; }
+.feed-page { display: block; }
+.feed-page.hidden { display: none; }
+.notifications-page { display: none; }
+.notifications-page.visible { display: block; }
+.explore-page { display: none; }
+.explore-page.visible { display: block; }
+
+.profile-banner {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
+  background: linear-gradient(135deg, #e8490a 0%, #f06030 40%, #fbbf24 100%);
+}
+
+.profile-banner-placeholder {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, #e8490a 0%, #f06030 40%, #fbbf24 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-banner-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='20' fill='none' stroke='rgba(255,255,255,0.1)' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.profile-header-inner {
+  padding: 0 28px 20px;
+}
+
+.profile-avatar-wrap {
+  margin-top: -40px;
+  margin-bottom: 12px;
+  position: relative;
+  display: inline-block;
+}
+
+.profile-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--bg);
+  box-shadow: var(--shadow-lg);
+}
+
+.profile-online-dot {
+  width: 16px; height: 16px;
+  background: var(--green);
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  position: absolute;
+  bottom: 4px; right: 4px;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.profile-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-handle { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+.profile-bio { font-size: 0.9rem; line-height: 1.6; color: var(--text); margin-bottom: 14px; max-width: 480px; }
+
+.profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.profile-meta-item { display: flex; align-items: center; gap: 5px; }
+
+.profile-stats {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.stat-item { cursor: pointer; }
+.stat-item:hover .stat-label { color: var(--accent); }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 800; }
+.stat-label { font-size: 0.78rem; color: var(--muted); }
+
+.profile-actions { display: flex; gap: 10px; }
+
+.btn-edit-profile {
+  background: none;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 9px 22px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.btn-edit-profile:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-follow-profile {
+  background: var(--text);
+  color: white;
+  border: none;
+  padding: 9px 24px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.btn-follow-profile:hover { background: var(--accent); }
+
+.profile-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  gap: 0;
+}
+
+.profile-tab {
+  background: none;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  color: var(--muted);
+  padding: 14px 20px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+  margin-bottom: -1px;
+}
+
+.profile-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+.profile-tab:hover:not(.active) { color: var(--text); }
+
+.profile-posts { padding: 20px 28px; }
+
+/* ── NOTIFICATIONS ── */
+.notif-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--tr);
+  animation: slideIn 0.3s ease;
+  cursor: pointer;
+}
+
+.notif-item:hover { background: var(--surface2); }
+.notif-item.unread { background: rgba(232,73,10,0.04); }
+
+.notif-icon-wrap {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.notif-icon-wrap.like { background: rgba(232,73,10,0.1); }
+.notif-icon-wrap.comment { background: rgba(37,99,235,0.1); }
+.notif-icon-wrap.follow { background: rgba(22,163,74,0.1); }
+.notif-icon-wrap.repost { background: rgba(202,138,4,0.1); }
+
+.notif-text { font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+.notif-text strong { font-weight: 700; cursor: pointer; }
+.notif-text strong:hover { color: var(--accent); }
+.notif-time { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+.unread-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+
+/* ── EXPLORE ── */
+.explore-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 20px 28px;
+}
+
+.explore-card {
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+}
+
+.explore-card:first-child { grid-column: 1 / -1; aspect-ratio: 2/1; }
+
+.explore-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+.explore-card:hover img { transform: scale(1.05); }
+
+.explore-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.explore-card-tag { font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.1em; text-transform: uppercase; }
+.explore-card-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: white; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--text);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  z-index: 9999;
+  transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tr);
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal-box {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 480px;
+  padding: 32px;
+  transform: translateY(20px);
+  transition: transform var(--tr);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-overlay.open .modal-box { transform: translateY(0); }
+
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+
+.form-input, .form-textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--tr);
+}
+
+.form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 80px; }
+
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+.btn-cancel {
+  background: none;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 10px 22px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-save {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 26px;
+  border-radius: 50px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--tr);
+}
+
+.btn-save:hover { background: var(--accent2); transform: translateY(-1px); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .app-shell { grid-template-columns: 220px 1fr; }
+  .sidebar-right { display: none; }
+}
+
+@media (max-width: 760px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar-left { display: none; }
+  .feed-body { padding: 16px; }
+  .profile-header-inner { padding: 0 16px 16px; }
+  .profile-tabs { padding: 0 16px; }
+  .profile-posts { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── LEFT SIDEBAR ── -->
+  <aside class="sidebar-left">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      PULSE
+    </div>
+
+    <button class="nav-item active" id="nav-feed" onclick="showPage('feed')">
+      <span class="nav-icon">🏠</span> Home
+    </button>
+    <button class="nav-item" id="nav-explore" onclick="showPage('explore')">
+      <span class="nav-icon">🔍</span> Explore
+    </button>
+    <button class="nav-item" id="nav-notif" onclick="showPage('notifications')">
+      <span class="nav-icon">🔔</span> Notifications
+      <span class="nav-badge" id="notif-badge">4</span>
+    </button>
+    <button class="nav-item" id="nav-messages" onclick="showToast('💬 Messages coming soon!','#2563eb')">
+      <span class="nav-icon">✉</span> Messages
+    </button>
+
+    <div class="sidebar-divider"></div>
+
+    <button class="nav-item" id="nav-profile" onclick="showProfile('current')">
+      <span class="nav-icon">👤</span> Profile
+    </button>
+    <button class="nav-item" onclick="openEditProfile()">
+      <span class="nav-icon">⚙</span> Settings
+    </button>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-user" onclick="showProfile('current')">
+      <img class="sidebar-avatar" id="sidebar-avatar-img" src="https://i.pravatar.cc/150?img=47" alt="You">
+      <div class="sidebar-user-info">
+        <div class="name" id="sidebar-name">Alex Rivera</div>
+        <div class="handle" id="sidebar-handle">@alexrivera</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main-feed">
+
+    <!-- ── FEED PAGE ── -->
+    <div class="feed-page" id="feed-page">
+      <div class="feed-header">
+        <span class="feed-title">Home</span>
+        <div class="feed-tabs">
+          <button class="feed-tab active" onclick="switchFeedTab(this,'forYou')">For You</button>
+          <button class="feed-tab" onclick="switchFeedTab(this,'following')">Following</button>
+        </div>
+      </div>
+      <div class="feed-body">
+        <!-- Compose -->
+        <div class="compose-box">
+          <div class="compose-top">
+            <img class="compose-avatar" id="compose-avatar" src="https://i.pravatar.cc/150?img=47" alt="You">
+            <textarea class="compose-input" id="compose-text" placeholder="What's happening?" rows="3" oninput="updateCharCount()"></textarea>
+          </div>
+          <div class="compose-footer">
+            <div class="compose-tools">
+              <button class="compose-tool" title="Image">🖼</button>
+              <button class="compose-tool" title="Emoji">😊</button>
+              <button class="compose-tool" title="Poll">📊</button>
+              <button class="compose-tool" title="Location">📍</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span class="char-count" id="char-count">280</span>
+              <button class="compose-submit" onclick="createPost()">Post</button>
+            </div>
+          </div>
+        </div>
+        <!-- Posts -->
+        <div id="posts-container"></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE PAGE ── -->
+    <div class="profile-page" id="profile-page">
+      <div class="feed-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted)" onclick="goBack()">←</button>
+          <div>
+            <div class="feed-title" id="profile-page-name">Alex Rivera</div>
+            <div style="font-size:0.78rem;color:var(--muted)" id="profile-page-posts-count">0 posts</div>
+          </div>
+        </div>
+      </div>
+      <div class="profile-banner-placeholder" id="profile-banner"></div>
+      <div class="profile-header-inner">
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar" id="profile-avatar-img" src="" alt="">
+          <div class="profile-online-dot"></div>
+        </div>
+        <div class="profile-name-row">
+          <div class="profile-name" id="profile-name-display">
+            Alex Rivera
+            <span class="verified-badge">✓</span>
+          </div>
+          <div id="profile-action-buttons"></div>
+        </div>
+        <div class="profile-handle" id="profile-handle-display">@alexrivera</div>
+        <div class="profile-bio" id="profile-bio-display">Living life one commit at a time. Coffee ☕ | Code 💻 | Adventures 🌍</div>
+        <div class="profile-meta">
+          <span class="profile-meta-item">📍 <span id="profile-location-display">San Francisco, CA</span></span>
+          <span class="profile-meta-item">🔗 <a href="#" style="color:var(--accent)">pulse.me/alexrivera</a></span>
+          <span class="profile-meta-item">📅 Joined January 2022</span>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="profile-posts-num">0</div>
+            <div class="stat-label">Posts</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="profile-followers-num">0</div>
+            <div class="stat-label">Followers</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="profile-following-num">0</div>
+            <div class="stat-label">Following</div>
+          </div>
+        </div>
+        <div class="profile-actions" id="profile-actions"></div>
+      </div>
+      <div class="profile-tabs">
+        <button class="profile-tab active" onclick="switchProfileTab(this,'posts')">Posts</button>
+        <button class="profile-tab" onclick="switchProfileTab(this,'replies')">Replies</button>
+        <button class="profile-tab" onclick="switchProfileTab(this,'media')">Media</button>
+        <button class="profile-tab" onclick="switchProfileTab(this,'likes')">Likes</button>
+      </div>
+      <div class="profile-posts" id="profile-posts-container"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS PAGE ── -->
+    <div class="notifications-page" id="notifications-page">
+      <div class="feed-header">
+        <span class="feed-title">Notifications</span>
+        <button style="background:none;border:none;cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--accent)" onclick="markAllRead()">Mark all read</button>
+      </div>
+      <div id="notifications-container"></div>
+    </div>
+
+    <!-- ── EXPLORE PAGE ── -->
+    <div class="explore-page" id="explore-page">
+      <div class="feed-header">
+        <span class="feed-title">Explore</span>
+      </div>
+      <div class="feed-body" style="padding-top:16px">
+        <div class="search-box" style="margin-bottom:20px">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" placeholder="Search Pulse..." oninput="handleSearch(this.value)">
+        </div>
+        <div id="explore-content"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── RIGHT SIDEBAR ── -->
+  <aside class="sidebar-right">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" placeholder="Search Pulse..." oninput="handleSearch(this.value)">
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-title">Trending for you</div>
+      <div id="trending-list"></div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-title">Who to follow</div>
+      <div id="suggestions-list"></div>
+    </div>
+
+    <div style="font-size:0.72rem;color:var(--muted);line-height:1.8;padding:0 4px">
+      Terms · Privacy · Cookies · Accessibility<br>
+      © 2025 Pulse. Built for <a href="https://www.codealpha.tech" style="color:var(--accent)" target="_blank">CodeAlpha</a>
+    </div>
+  </aside>
+</div>
+
+<!-- ── EDIT PROFILE MODAL ── -->
+<div class="modal-overlay" id="edit-modal" onclick="closeEditOnBg(event)">
+  <div class="modal-box">
+    <div class="modal-title">Edit Profile</div>
+    <div class="form-group">
+      <label class="form-label">Display Name</label>
+      <input class="form-input" id="edit-name" value="Alex Rivera">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="edit-handle" value="@alexrivera">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bio</label>
+      <textarea class="form-textarea" id="edit-bio">Living life one commit at a time. Coffee ☕ | Code 💻 | Adventures 🌍</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location</label>
+      <input class="form-input" id="edit-location" value="San Francisco, CA">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-save" onclick="saveProfile()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────── DATABASE ───────────────────────
+const DB = {
+  currentUser: {
+    id: 'u1',
+    name: 'Alex Rivera',
+    handle: '@alexrivera',
+    avatar: 'https://i.pravatar.cc/150?img=47',
+    bio: 'Living life one commit at a time. Coffee ☕ | Code 💻 | Adventures 🌍',
+    location: 'San Francisco, CA',
+    verified: true,
+    followers: 1284,
+    following: 342
+  },
+  users: [
+    { id: 'u2', name: 'Maya Chen', handle: '@mayachen', avatar: 'https://i.pravatar.cc/150?img=5', bio: 'Designer & Creative Director. Making the web beautiful 🎨', location: 'New York, NY', verified: true, followers: 8420, following: 512 },
+    { id: 'u3', name: 'Jordan Lee', handle: '@jlee', avatar: 'https://i.pravatar.cc/150?img=12', bio: 'Fullstack dev. Open source advocate. 🌱', location: 'Austin, TX', verified: false, followers: 3100, following: 890 },
+    { id: 'u4', name: 'Priya Nair', handle: '@priyanair', avatar: 'https://i.pravatar.cc/150?img=25', bio: 'Product @ startup. Building things that matter. ✨', location: 'Chennai, IN', verified: true, followers: 5600, following: 721 },
+    { id: 'u5', name: 'Carlos Ruiz', handle: '@cjruiz', avatar: 'https://i.pravatar.cc/150?img=60', bio: 'Photographer & traveler 📷 30 countries and counting', location: 'Barcelona, ES', verified: false, followers: 12300, following: 1100 },
+    { id: 'u6', name: 'Sam Park', handle: '@sampark', avatar: 'https://i.pravatar.cc/150?img=33', bio: 'AI researcher. Writing about the future of tech 🤖', location: 'Seattle, WA', verified: true, followers: 21000, following: 200 }
+  ],
+  posts: [
+    {
+      id: 'p1', userId: 'u2', text: 'Just shipped a massive redesign for our design system. 6 months of work, 200+ components, and finally — it\'s live 🎉\n\nFeel free to check it out and let me know what you think!',
+      image: 'https://images.unsplash.com/photo-1558655146-364adaf1fcc9?w=600&q=80',
+      tags: ['#design', '#ux', '#product'],
+      likes: 284, liked: false, bookmarked: false, reposts: 47, time: '2h ago', comments: []
+    },
+    {
+      id: 'p2', userId: 'u6', text: 'Hot take: The biggest bottleneck in AI development right now isn\'t compute or data — it\'s our ability to evaluate what "better" actually means.\n\nWe\'re building increasingly capable systems without a clear north star. That\'s... concerning.',
+      image: null,
+      tags: ['#AI', '#machinelearning'],
+      likes: 1842, liked: true, bookmarked: true, reposts: 312, time: '4h ago', comments: [
+        { id: 'c1', userId: 'u3', text: 'This is such an important point. Evaluation is genuinely unsolved.', likes: 34, liked: false, time: '3h ago' },
+        { id: 'c2', userId: 'u4', text: 'Agreed. We need better benchmarks that actually measure what matters.', likes: 21, liked: false, time: '3h ago' }
+      ]
+    },
+    {
+      id: 'p3', userId: 'u5', text: 'Shot this at golden hour in Santorini last week. Sometimes a place exceeds every expectation you had 🌅',
+      image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80',
+      tags: ['#photography', '#travel', '#santorini'],
+      likes: 3100, liked: false, bookmarked: false, reposts: 89, time: '6h ago', comments: [
+        { id: 'c3', userId: 'u2', text: 'Absolutely stunning! What camera/lens did you use? 📷', likes: 12, liked: false, time: '5h ago' }
+      ]
+    },
+    {
+      id: 'p4', userId: 'u3', text: 'PSA: git commit -m "fix" is not an acceptable commit message.\n\nFuture you — and your teammates — will thank you for writing descriptive commits. Yes, this is a hill I will die on. 🏔',
+      image: null,
+      tags: ['#coding', '#devtips'],
+      likes: 921, liked: false, bookmarked: false, reposts: 204, time: '8h ago', comments: []
+    },
+    {
+      id: 'p5', userId: 'u4', text: 'Building in public update: We hit 10,000 users this morning. 🥹\n\nStarted 8 months ago with just a landing page and a dream. The amount of things that almost killed this project... a whole other thread.\n\nThank you to everyone who believed early.',
+      image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&q=80',
+      tags: ['#buildinpublic', '#startup', '#milestone'],
+      likes: 4820, liked: false, bookmarked: true, reposts: 631, time: '12h ago', comments: [
+        { id: 'c4', userId: 'u6', text: 'Incredible journey, congratulations Priya!! 🚀', likes: 48, liked: false, time: '11h ago' },
+        { id: 'c5', userId: 'u2', text: 'So well-deserved!! Can\'t wait to see what\'s next 🎉', likes: 31, liked: false, time: '10h ago' }
+      ]
+    }
+  ],
+  following: ['u6'],
+  notifications: [
+    { id: 'n1', type: 'like', userId: 'u2', text: 'liked your post about the new project.', time: '2m ago', read: false, postId: null },
+    { id: 'n2', type: 'follow', userId: 'u5', text: 'started following you.', time: '15m ago', read: false, postId: null },
+    { id: 'n3', type: 'comment', userId: 'u3', text: 'commented on your post: "Really insightful, thanks for sharing!"', time: '1h ago', read: false, postId: null },
+    { id: 'n4', type: 'repost', userId: 'u4', text: 'reposted your post about open source.', time: '3h ago', read: false, postId: null },
+    { id: 'n5', type: 'like', userId: 'u6', text: 'and 47 others liked your recent post.', time: '4h ago', read: true, postId: null },
+    { id: 'n6', type: 'follow', userId: 'u2', text: 'started following you.', time: '1d ago', read: true, postId: null }
+  ],
+  trending: [
+    { tag: '#BuildInPublic', category: 'Trending in Tech', count: '24.1K posts' },
+    { tag: '#OpenSource', category: 'Technology', count: '18.5K posts' },
+    { tag: '#DesignSystems', category: 'Trending in Design', count: '9.2K posts' },
+    { tag: '#AIart', category: 'Trending worldwide', count: '142K posts' },
+    { tag: '#IndieHackers', category: 'Trending in Business', count: '7.8K posts' }
+  ]
+};
+
+// helper
+function getUser(id) {
+  if (id === 'u1') return DB.currentUser;
+  return DB.users.find(u => u.id === id) || DB.currentUser;
+}
+
+// ─────────────────────── NAVIGATION ───────────────────────
+let currentPage = 'feed';
+let profileUserId = null;
+
+function showPage(page) {
+  document.querySelectorAll('.feed-page,.profile-page,.notifications-page,.explore-page').forEach(el => {
+    el.classList.remove('visible');
+    el.classList.add('hidden');
+  });
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+  if (page === 'feed') {
+    document.getElementById('feed-page').classList.remove('hidden');
+    document.getElementById('feed-page').style.display = 'block';
+    document.getElementById('notifications-page').style.display = 'none';
+    document.getElementById('explore-page').style.display = 'none';
+    document.getElementById('profile-page').style.display = 'none';
+    document.getElementById('nav-feed').classList.add('active');
+  } else if (page === 'notifications') {
+    document.getElementById('feed-page').style.display = 'none';
+    document.getElementById('notifications-page').style.display = 'block';
+    document.getElementById('explore-page').style.display = 'none';
+    document.getElementById('profile-page').style.display = 'none';
+    document.getElementById('nav-notif').classList.add('active');
+    renderNotifications();
+  } else if (page === 'explore') {
+    document.getElementById('feed-page').style.display = 'none';
+    document.getElementById('notifications-page').style.display = 'none';
+    document.getElementById('explore-page').style.display = 'block';
+    document.getElementById('profile-page').style.display = 'none';
+    document.getElementById('nav-explore').classList.add('active');
+    renderExplore();
+  }
+  currentPage = page;
+}
+
+function showProfile(userId) {
+  const uid = userId === 'current' ? 'u1' : userId;
+  profileUserId = uid;
+  const user = getUser(uid);
+
+  document.getElementById('feed-page').style.display = 'none';
+  document.getElementById('notifications-page').style.display = 'none';
+  document.getElementById('explore-page').style.display = 'none';
+  document.getElementById('profile-page').style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (uid === 'u1') document.getElementById('nav-profile').classList.add('active');
+
+  // Fill header
+  document.getElementById('profile-page-name').textContent = user.name;
+  document.getElementById('profile-avatar-img').src = user.avatar;
+  document.getElementById('profile-name-display').innerHTML = `${user.name} ${user.verified ? '<span class="verified-badge">✓</span>' : ''}`;
+  document.getElementById('profile-handle-display').textContent = user.handle;
+  document.getElementById('profile-bio-display').textContent = user.bio;
+  document.getElementById('profile-location-display').textContent = user.location || '';
+
+  const userPosts = DB.posts.filter(p => p.userId === uid);
+  document.getElementById('profile-page-posts-count').textContent = `${userPosts.length} posts`;
+  document.getElementById('profile-posts-num').textContent = userPosts.length;
+  document.getElementById('profile-followers-num').textContent = formatNum(user.followers || 0);
+  document.getElementById('profile-following-num').textContent = formatNum(user.following || 0);
+
+  // Actions
+  const actionsEl = document.getElementById('profile-actions');
+  if (uid === 'u1') {
+    actionsEl.innerHTML = `<button class="btn-edit-profile" onclick="openEditProfile()">Edit profile</button>`;
+  } else {
+    const isFollowing = DB.following.includes(uid);
+    actionsEl.innerHTML = `
+      <button class="${isFollowing ? 'btn-edit-profile' : 'btn-follow-profile'}" id="profile-follow-btn" onclick="toggleFollowFromProfile('${uid}')">
+        ${isFollowing ? 'Following' : 'Follow'}
+      </button>
+      <button class="btn-edit-profile" onclick="showToast('✉ Message coming soon!','#2563eb')">Message</button>
+    `;
+  }
+
+  // Posts
+  const container = document.getElementById('profile-posts-container');
+  container.innerHTML = '';
+  if (!userPosts.length) {
+    container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:0.9rem">No posts yet.</p>';
+  } else {
+    userPosts.forEach(p => container.appendChild(createPostCard(p)));
+  }
+}
+
+function goBack() {
+  showPage('feed');
+}
+
+// ─────────────────────── POSTS ───────────────────────
+function createPostCard(post) {
+  const user = getUser(post.userId);
+  const card = document.createElement('div');
+  card.className = 'post-card';
+  card.id = `post-${post.id}`;
+
+  const tagsHtml = (post.tags || []).map(t => `<span class="post-tag">${t}</span>`).join('');
+  const imageHtml = post.image ? `<img class="post-image" src="${post.image}" alt="" loading="lazy">` : '';
+
+  card.innerHTML = `
+    <div class="post-header">
+      <div class="post-user" onclick="showProfile('${post.userId}')">
+        <img class="post-avatar" src="${user.avatar}" alt="${user.name}">
+        <div>
+          <div class="post-user-name">
+            ${user.name}
+            ${user.verified ? '<span class="verified-badge">✓</span>' : ''}
+          </div>
+          <div class="post-handle">${user.handle} · ${post.time}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="post-time">${post.time}</span>
+        <button class="post-menu-btn" onclick="handlePostMenu(event,'${post.id}')">⋯</button>
+      </div>
+    </div>
+    <div class="post-body">${formatPostText(post.text)}</div>
+    ${imageHtml}
+    ${tagsHtml ? `<div class="post-tags">${tagsHtml}</div>` : ''}
+    <div class="post-actions">
+      <button class="action-btn like-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+        <span class="action-icon">${post.liked ? '❤️' : '🤍'}</span>
+        <span class="action-count like-count-${post.id}">${formatNum(post.likes)}</span>
+      </button>
+      <button class="action-btn comment-btn" onclick="toggleComments('${post.id}')">
+        <span class="action-icon">💬</span>
+        <span class="action-count comment-count-${post.id}">${post.comments.length}</span>
+      </button>
+      <button class="action-btn repost-btn" onclick="handleRepost('${post.id}')">
+        <span class="action-icon">🔁</span>
+        <span class="action-count repost-count-${post.id}">${formatNum(post.reposts)}</span>
+      </button>
+      <span class="action-spacer"></span>
+      <button class="action-btn share-btn ${post.bookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${post.id}')">
+        <span class="action-icon">${post.bookmarked ? '🔖' : '🔗'}</span>
+      </button>
+    </div>
+    <div class="comments-section" id="comments-${post.id}">
+      <div class="comment-compose">
+        <img class="comment-avatar" src="${DB.currentUser.avatar}" alt="You">
+        <input class="comment-compose-input" placeholder="Reply to ${user.name}..." id="comment-input-${post.id}" onkeydown="if(event.key==='Enter')addComment('${post.id}')">
+        <button class="comment-send-btn" onclick="addComment('${post.id}')">Reply</button>
+      </div>
+      <div id="comments-list-${post.id}">
+        ${renderCommentsList(post.comments)}
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function renderCommentsList(comments) {
+  if (!comments.length) return '';
+  return comments.map(c => {
+    const u = getUser(c.userId);
+    return `
+      <div class="comment" id="comment-${c.id}">
+        <img class="comment-avatar" src="${u.avatar}" alt="${u.name}" onclick="showProfile('${c.userId}')" style="cursor:pointer">
+        <div style="flex:1">
+          <div class="comment-bubble">
+            <div class="comment-meta">
+              <span class="comment-name" style="cursor:pointer" onclick="showProfile('${c.userId}')">${u.name}</span>
+              <span class="comment-time">${c.time}</span>
+            </div>
+            <div class="comment-text">${c.text}</div>
+          </div>
+          <button class="comment-like ${c.liked ? 'liked' : ''}" onclick="likeComment('${c.id}')">
+            ${c.liked ? '❤️' : '🤍'} <span id="comment-likes-${c.id}">${c.likes}</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderFeed() {
+  const container = document.getElementById('posts-container');
+  container.innerHTML = '';
+  DB.posts.forEach((p, i) => {
+    const card = createPostCard(p);
+    card.style.animationDelay = `${i * 0.06}s`;
+    container.appendChild(card);
+  });
+}
+
+function formatPostText(text) {
+  return text
+    .replace(/#(\w+)/g, '<a href="#" onclick="filterByTag(\'#$1\');return false">#$1</a>')
+    .replace(/@(\w+)/g, '<a href="#" onclick="return false">@$1</a>');
+}
+
+function formatNum(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'K';
+  return String(n);
+}
+
+function updateCharCount() {
+  const len = document.getElementById('compose-text').value.length;
+  const rem = 280 - len;
+  const el = document.getElementById('char-count');
+  el.textContent = rem;
+  el.className = 'char-count' + (rem < 20 ? ' warn' : '') + (rem < 0 ? ' over' : '');
+}
+
+function createPost() {
+  const text = document.getElementById('compose-text').value.trim();
+  if (!text) { showToast('✍ Write something first!', '#ca8a04'); return; }
+  if (text.length > 280) { showToast('⚠ Post too long!', '#e8490a'); return; }
+
+  const tags = [...text.matchAll(/#\w+/g)].map(m => m[0]);
+  const newPost = {
+    id: 'p' + Date.now(),
+    userId: 'u1',
+    text,
+    image: null,
+    tags,
+    likes: 0,
+    liked: false,
+    bookmarked: false,
+    reposts: 0,
+    time: 'Just now',
+    comments: []
+  };
+
+  DB.posts.unshift(newPost);
+  document.getElementById('compose-text').value = '';
+  document.getElementById('char-count').textContent = '280';
+
+  const container = document.getElementById('posts-container');
+  const card = createPostCard(newPost);
+  card.style.animationDelay = '0s';
+  container.insertBefore(card, container.firstChild);
+  showToast('✓ Post published!', '#16a34a');
+}
+
+// ─────────────────────── INTERACTIONS ───────────────────────
+function toggleLike(postId) {
+  const post = DB.posts.find(p => p.id === postId);
+  if (!post) return;
+  post.liked = !post.liked;
+  post.likes += post.liked ? 1 : -1;
+
+  document.querySelectorAll(`#post-${postId} .like-btn`).forEach(btn => {
+    btn.classList.toggle('liked', post.liked);
+    btn.querySelector('.action-icon').textContent = post.liked ? '❤️' : '🤍';
+  });
+  document.querySelectorAll(`.like-count-${postId}`).forEach(el => el.textContent = formatNum(post.likes));
+}
+
+function toggleBookmark(postId) {
+  const post = DB.posts.find(p => p.id === postId);
+  if (!post) return;
+  post.bookmarked = !post.bookmarked;
+  document.querySelectorAll(`#post-${postId} .share-btn`).forEach(btn => {
+    btn.classList.toggle('bookmarked', post.bookmarked);
+    btn.querySelector('.action-icon').textContent = post.bookmarked ? '🔖' : '🔗';
+  });
+  showToast(post.bookmarked ? '🔖 Saved to bookmarks' : 'Removed from bookmarks', post.bookmarked ? '#2563eb' : '#8a8278');
+}
+
+function handleRepost(postId) {
+  const post = DB.posts.find(p => p.id === postId);
+  if (!post) return;
+  post.reposts++;
+  document.querySelectorAll(`.repost-count-${postId}`).forEach(el => el.textContent = formatNum(post.reposts));
+  showToast('🔁 Reposted!', '#16a34a');
+}
+
+function handlePostMenu(event, postId) {
+  event.stopPropagation();
+  const post = DB.posts.find(p => p.id === postId);
+  const isOwn = post && post.userId === 'u1';
+  if (isOwn) {
+    if (confirm('Delete this post?')) {
+      DB.posts.splice(DB.posts.indexOf(post), 1);
+      document.getElementById(`post-${postId}`)?.remove();
+      showToast('🗑 Post deleted', '#8a8278');
+    }
+  } else {
+    showToast('🚩 Reported — thanks for letting us know', '#8a8278');
+  }
+}
+
+function toggleComments(postId) {
+  const section = document.getElementById(`comments-${postId}`);
+  section.classList.toggle('open');
+  if (section.classList.contains('open')) {
+    document.getElementById(`comment-input-${postId}`)?.focus();
+  }
+}
+
+function addComment(postId) {
+  const input = document.getElementById(`comment-input-${postId}`);
+  const text = input.value.trim();
+  if (!text) return;
+
+  const post = DB.posts.find(p => p.id === postId);
+  if (!post) return;
+
+  const newComment = {
+    id: 'c' + Date.now(),
+    userId: 'u1',
+    text,
+    likes: 0,
+    liked: false,
+    time: 'Just now'
+  };
+
+  post.comments.push(newComment);
+  input.value = '';
+
+  const listEl = document.getElementById(`comments-list-${postId}`);
+  if (listEl) {
+    listEl.insertAdjacentHTML('beforeend', renderCommentsList([newComment]));
+  }
+
+  document.querySelectorAll(`.comment-count-${postId}`).forEach(el => el.textContent = post.comments.length);
+  showToast('💬 Reply posted!', '#2563eb');
+}
+
+function likeComment(commentId) {
+  for (const post of DB.posts) {
+    const comment = post.comments.find(c => c.id === commentId);
+    if (comment) {
+      comment.liked = !comment.liked;
+      comment.likes += comment.liked ? 1 : -1;
+      const btn = document.querySelector(`#comment-${commentId} .comment-like`);
+      if (btn) {
+        btn.classList.toggle('liked', comment.liked);
+        btn.querySelector('span').textContent = comment.liked ? '❤️' : '🤍';
+        document.getElementById(`comment-likes-${commentId}`).textContent = comment.likes;
+      }
+      break;
+    }
+  }
+}
+
+// ─────────────────────── FOLLOW ───────────────────────
+function toggleFollow(userId, btnEl) {
+  const user = getUser(userId);
+  const isFollowing = DB.following.includes(userId);
+  if (isFollowing) {
+    DB.following = DB.following.filter(id => id !== userId);
+    user.followers = Math.max(0, (user.followers || 0) - 1);
+    if (btnEl) { btnEl.textContent = 'Follow'; btnEl.className = 'follow-btn'; }
+    showToast(`Unfollowed ${user.name}`, '#8a8278');
+  } else {
+    DB.following.push(userId);
+    user.followers = (user.followers || 0) + 1;
+    if (btnEl) { btnEl.textContent = 'Following'; btnEl.className = 'follow-btn following'; }
+    showToast(`✓ Following ${user.name}`, '#16a34a');
+    DB.notifications.unshift({
+      id: 'n' + Date.now(), type: 'follow', userId: 'u1',
+      text: `started following ${user.name}.`, time: 'Just now', read: false
+    });
+  }
+}
+
+function toggleFollowFromProfile(userId) {
+  const btn = document.getElementById('profile-follow-btn');
+  toggleFollow(userId, null);
+  const isNowFollowing = DB.following.includes(userId);
+  if (btn) {
+    btn.textContent = isNowFollowing ? 'Following' : 'Follow';
+    btn.className = isNowFollowing ? 'btn-edit-profile' : 'btn-follow-profile';
+  }
+  const user = getUser(userId);
+  document.getElementById('profile-followers-num').textContent = formatNum(user.followers || 0);
+}
+
+function switchFeedTab(btn, tab) {
+  document.querySelectorAll('.feed-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'following') {
+    const container = document.getElementById('posts-container');
+    container.innerHTML = '';
+    const followingPosts = DB.posts.filter(p => DB.following.includes(p.userId));
+    if (!followingPosts.length) {
+      container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:40px 20px;font-size:0.9rem">Follow people to see their posts here.</p>';
+    } else {
+      followingPosts.forEach((p, i) => {
+        const card = createPostCard(p);
+        card.style.animationDelay = `${i * 0.06}s`;
+        container.appendChild(card);
+      });
+    }
+  } else {
+    renderFeed();
+  }
+}
+
+function switchProfileTab(btn, tab) {
+  document.querySelectorAll('.profile-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const container = document.getElementById('profile-posts-container');
+  const user = getUser(profileUserId || 'u1');
+  if (tab === 'posts') {
+    container.innerHTML = '';
+    DB.posts.filter(p => p.userId === profileUserId).forEach(p => container.appendChild(createPostCard(p)));
+  } else if (tab === 'likes') {
+    container.innerHTML = '';
+    DB.posts.filter(p => p.liked).forEach(p => container.appendChild(createPostCard(p)));
+    if (!DB.posts.filter(p => p.liked).length) container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:0.9rem">No liked posts yet.</p>';
+  } else {
+    container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:0.9rem">No ${tab} yet.</p>`;
+  }
+}
+
+// ─────────────────────── NOTIFICATIONS ───────────────────────
+const NOTIF_ICONS = { like: '❤️', comment: '💬', follow: '👋', repost: '🔁' };
+const NOTIF_COLORS = { like: 'like', comment: 'comment', follow: 'follow', repost: 'repost' };
+
+function renderNotifications() {
+  const container = document.getElementById('notifications-container');
+  container.innerHTML = '';
+  DB.notifications.forEach(n => {
+    const user = getUser(n.userId);
+    const item = document.createElement('div');
+    item.className = `notif-item ${n.read ? '' : 'unread'}`;
+    item.innerHTML = `
+      <div class="notif-icon-wrap ${NOTIF_COLORS[n.type]}">${NOTIF_ICONS[n.type]}</div>
+      <div style="flex:1">
+        <div class="notif-text">
+          <strong onclick="showProfile('${n.userId}')">${user.name}</strong> ${n.text}
+        </div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+      ${!n.read ? '<div class="unread-dot"></div>' : ''}
+    `;
+    item.onclick = () => { n.read = true; item.classList.remove('unread'); updateNotifBadge(); };
+    container.appendChild(item);
+  });
+}
+
+function markAllRead() {
+  DB.notifications.forEach(n => n.read = true);
+  document.querySelectorAll('.notif-item').forEach(el => el.classList.remove('unread'));
+  document.querySelectorAll('.unread-dot').forEach(el => el.remove());
+  updateNotifBadge();
+  showToast('✓ All notifications marked as read', '#16a34a');
+}
+
+function updateNotifBadge() {
+  const count = DB.notifications.filter(n => !n.read).length;
+  const badge = document.getElementById('notif-badge');
+  badge.textContent = count;
+  badge.style.display = count ? 'inline' : 'none';
+}
+
+// ─────────────────────── EXPLORE ───────────────────────
+function renderExplore() {
+  const container = document.getElementById('explore-content');
+  const images = [
+    'https://images.unsplash.com/photo-1558655146-364adaf1fcc9?w=800&q=80',
+    'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=500&q=80',
+    'https://images.unsplash.com/photo-1551434678-e076c223a692?w=500&q=80',
+    'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=500&q=80',
+    'https://images.unsplash.com/photo-1533750516457-a7f992034fec?w=500&q=80'
+  ];
+  const topics = [
+    { tag: '#Design', title: 'Design Inspiration' },
+    { tag: '#Travel', title: 'Places to Go' },
+    { tag: '#Tech', title: 'Tech & Code' },
+    { tag: '#Photography', title: 'Stunning Shots' },
+    { tag: '#Startup', title: 'Build in Public' }
+  ];
+  container.innerHTML = `
+    <div class="explore-grid">
+      ${images.map((img, i) => `
+        <div class="explore-card" onclick="filterByTag('${topics[i].tag}')">
+          <img src="${img}" alt="${topics[i].title}" loading="lazy">
+          <div class="explore-card-overlay">
+            <div class="explore-card-tag">${topics[i].tag}</div>
+            <div class="explore-card-title">${topics[i].title}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function filterByTag(tag) {
+  showPage('feed');
+  const container = document.getElementById('posts-container');
+  container.innerHTML = '';
+  const filtered = DB.posts.filter(p => p.tags && p.tags.includes(tag));
+  if (!filtered.length) {
+    container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:0.9rem">No posts tagged ${tag} yet.</p>`;
+  } else {
+    filtered.forEach((p, i) => {
+      const card = createPostCard(p);
+      card.style.animationDelay = `${i * 0.06}s`;
+      container.appendChild(card);
+    });
+  }
+  document.querySelector('.feed-title').textContent = tag;
+  showToast(`Showing posts tagged ${tag}`, '#e8490a');
+}
+
+function handleSearch(val) {
+  if (!val.trim()) return;
+  showPage('feed');
+  const q = val.toLowerCase();
+  const container = document.getElementById('posts-container');
+  container.innerHTML = '';
+  const filtered = DB.posts.filter(p =>
+    p.text.toLowerCase().includes(q) ||
+    (p.tags || []).some(t => t.toLowerCase().includes(q)) ||
+    getUser(p.userId).name.toLowerCase().includes(q)
+  );
+  if (!filtered.length) {
+    container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:0.9rem">No results for "${val}".</p>`;
+  } else {
+    filtered.forEach((p, i) => {
+      const card = createPostCard(p);
+      card.style.animationDelay = `${i * 0.06}s`;
+      container.appendChild(card);
+    });
+  }
+  document.querySelector('.feed-title').textContent = `"${val}"`;
+}
+
+// ─────────────────────── SIDEBAR ───────────────────────
+function renderTrending() {
+  const container = document.getElementById('trending-list');
+  if (!container) return;
+  container.innerHTML = DB.trending.map(t => `
+    <div class="trend-item" onclick="filterByTag('${t.tag}')">
+      <div class="trend-meta">${t.category}</div>
+      <div class="trend-tag">${t.tag}</div>
+      <div class="trend-count">${t.count}</div>
+    </div>
+  `).join('');
+}
+
+function renderSuggestions() {
+  const container = document.getElementById('suggestions-list');
+  if (!container) return;
+  const suggestions = DB.users.filter(u => !DB.following.includes(u.id)).slice(0, 4);
+  container.innerHTML = suggestions.map(u => `
+    <div class="follow-item">
+      <img class="follow-avatar" src="${u.avatar}" alt="${u.name}" onclick="showProfile('${u.id}')" style="cursor:pointer">
+      <div class="follow-info" onclick="showProfile('${u.id}')" style="cursor:pointer">
+        <div class="follow-name">${u.name} ${u.verified ? '<span class="verified-badge" style="background:#2563eb">✓</span>' : ''}</div>
+        <div class="follow-handle">${u.handle}</div>
+      </div>
+      <button class="follow-btn ${DB.following.includes(u.id) ? 'following' : ''}" id="sug-follow-${u.id}"
+        onclick="toggleFollowSuggestion('${u.id}', this)">
+        ${DB.following.includes(u.id) ? 'Following' : 'Follow'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function toggleFollowSuggestion(userId, btn) {
+  toggleFollow(userId, btn);
+  setTimeout(renderSuggestions, 800);
+}
+
+// ─────────────────────── EDIT PROFILE ───────────────────────
+function openEditProfile() {
+  document.getElementById('edit-name').value = DB.currentUser.name;
+  document.getElementById('edit-handle').value = DB.currentUser.handle;
+  document.getElementById('edit-bio').value = DB.currentUser.bio;
+  document.getElementById('edit-location').value = DB.currentUser.location;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeEditModal() { document.getElementById('edit-modal').classList.remove('open'); }
+function closeEditOnBg(e) { if (e.target === document.getElementById('edit-modal')) closeEditModal(); }
+
+function saveProfile() {
+  DB.currentUser.name = document.getElementById('edit-name').value.trim() || DB.currentUser.name;
+  DB.currentUser.handle = document.getElementById('edit-handle').value.trim() || DB.currentUser.handle;
+  DB.currentUser.bio = document.getElementById('edit-bio').value.trim();
+  DB.currentUser.location = document.getElementById('edit-location').value.trim();
+
+  document.getElementById('sidebar-name').textContent = DB.currentUser.name;
+  document.getElementById('sidebar-handle').textContent = DB.currentUser.handle;
+  closeEditModal();
+  showToast('✓ Profile updated!', '#16a34a');
+  if (profileUserId === 'u1') showProfile('current');
+}
+
+// ─────────────────────── TOAST ───────────────────────
+let toastTimer;
+function showToast(msg, color = '#1a1714') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─────────────────────── INIT ───────────────────────
+renderFeed();
+renderTrending();
+renderSuggestions();
+updateNotifBadge();
+</script>
+</body>
+</html>
